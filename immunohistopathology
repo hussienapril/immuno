@@ -1,0 +1,549 @@
+import { useState, useMemo } from "react";
+
+const DATA = [
+  // PAGE 1
+  {n:"1",   ab:"ACTH",                        ctrl:"Positive Case"},
+  {n:"125", ab:"Actin, Smooth Muscle",         ctrl:"Appendix"},
+  {n:"225", ab:"Adipophilin / ADRP",           ctrl:"Adrenal gland"},
+  {n:"2",   ab:"AFP",                          ctrl:"Fetal liver"},
+  {n:"3",   ab:"ALK (ALK01) lymphoma",         ctrl:"Alk + Appendix"},
+  {n:"157", ab:"ALK-D5F3 (lung)",              ctrl:"Appendix"},
+  {n:"4",   ab:"Alpha-1-Antitrypsin",          ctrl:"Tonsil"},
+  {n:"6",   ab:"AMACR / P504S",               ctrl:"Prostate Carcinoma"},
+  {n:"7",   ab:"Androgen Receptor",            ctrl:"Prostate, AR +ve case"},
+  {n:"191", ab:"Annexin A1",                   ctrl:"Hairy cell, +ve case"},
+  {n:"203", ab:"Arginase-1 / ARG-1",          ctrl:"Liver, +ve case"},
+  {n:"243", ab:"ATM",                          ctrl:"Tonsil"},
+  {n:"164", ab:"ATRX",                         ctrl:"Appendix"},
+  {n:"262", ab:"B7H3 / CD276",               ctrl:"Tonsil"},
+  {n:"212", ab:"BAP1",                         ctrl:"Appendix, Testis, Skin"},
+  {n:"244", ab:"Bcl-10",                       ctrl:"Tonsil"},
+  {n:"10",  ab:"bcl-2",                        ctrl:"Appendix, Tonsil"},
+  {n:"11",  ab:"bcl-6",                        ctrl:"Appendix, Tonsil"},
+  {n:"213", ab:"BCOR",                         ctrl:"Positive Case"},
+  {n:"12",  ab:"Ber-EP4 / Ep-CAM",            ctrl:"Appendix"},
+  {n:"9",   ab:"Beta-Catenin",                 ctrl:"Colon Cancer, +ve case"},
+  {n:"205", ab:"BOB.1",                        ctrl:"Appendix"},
+  {n:"196", ab:"Brachyury",                    ctrl:"Positive Case"},
+  {n:"160", ab:"BRAF V600E",                   ctrl:"Positive Case"},
+  {n:"167", ab:"BRG-1 (SMARCA4)",             ctrl:"Appendix"},
+  {n:"14",  ab:"CA125",                        ctrl:"Positive case, P53"},
+  {n:"15",  ab:"CA15-3",                       ctrl:"Normal breast"},
+  {n:"16",  ab:"CA19-9",                       ctrl:"Pancreas"},
+  {n:"17",  ab:"Calcitonin",                   ctrl:"Positive Case"},
+  {n:"245", ab:"Calponin-1",                   ctrl:"Appendix, Tonsil"},
+  {n:"214", ab:"Calreticulin / CALR",         ctrl:"Positive Case"},
+  {n:"19",  ab:"Calretinin",                   ctrl:"Appendix"},
+  // PAGE 2
+  {n:"163", ab:"Carbonic Anhydrase CA1X",      ctrl:"Kidney"},
+  {n:"258", ab:"Cathepsin D",                  ctrl:"Liver tissue"},
+  {n:"173", ab:"Cathepsin K",                  ctrl:"Liver, Colon"},
+  {n:"20",  ab:"CD10",                         ctrl:"Appendix, Tonsil"},
+  {n:"226", ab:"CD103",                        ctrl:"Appendix, Annexin"},
+  {n:"265", ab:"CD11b",                        ctrl:"Spleen"},
+  {n:"266", ab:"CD11c",                        ctrl:"Spleen"},
+  {n:"227", ab:"CD123",                        ctrl:"Tonsil"},
+  {n:"267", ab:"CD13",                         ctrl:"Tonsil"},
+  {n:"22",  ab:"CD138 / Syndecan-1",          ctrl:"Tonsil"},
+  {n:"268", ab:"CD14",                         ctrl:"Tonsil"},
+  {n:"23",  ab:"CD15",                         ctrl:"H.D"},
+  {n:"222", ab:"CD16",                         ctrl:"Tonsil"},
+  {n:"206", ab:"CD163",                        ctrl:"Tonsil"},
+  {n:"230", ab:"CD19",                         ctrl:"Appendix"},
+  {n:"24",  ab:"CD1a",                         ctrl:"Thymus"},
+  {n:"202", ab:"CD2",                          ctrl:"Appendix"},
+  {n:"25",  ab:"CD25",                         ctrl:"Appendix"},
+  {n:"161", ab:"CD209 / OX2",                ctrl:"Tonsil"},
+  {n:"228", ab:"CD205",                        ctrl:"Appendix"},
+  {n:"26",  ab:"CD21",                         ctrl:"Appendix"},
+  {n:"27",  ab:"CD23",                         ctrl:"Appendix"},
+  {n:"28",  ab:"CD3",                          ctrl:"H.D"},
+  {n:"29",  ab:"CD30",                         ctrl:"Appendix"},
+  {n:"30",  ab:"CD31",                         ctrl:"Appendix"},
+  {n:"31",  ab:"CD34",                         ctrl:"Tonsil"},
+  {n:"145", ab:"CD38",                         ctrl:"Appendix"},
+  {n:"32",  ab:"CD4",                          ctrl:"Appendix"},
+  {n:"—",   ab:"CD43",                         ctrl:"Appendix"},
+  {n:"33",  ab:"CD45 (LCA)",                   ctrl:"Appendix"},
+  {n:"34",  ab:"CD5",                          ctrl:"Appendix"},
+  {n:"36",  ab:"CD56",                         ctrl:"Appendix"},
+  // PAGE 3
+  {n:"38",  ab:"CD57",                         ctrl:"Appendix"},
+  {n:"39",  ab:"CD61",                         ctrl:"Normal BM"},
+  {n:"40",  ab:"CD68",                         ctrl:"Appendix"},
+  {n:"41",  ab:"CD7",                          ctrl:"Appendix"},
+  {n:"218", ab:"CD71",                         ctrl:"Normal BM"},
+  {n:"42",  ab:"CD79a",                        ctrl:"Appendix"},
+  {n:"43",  ab:"CD8",                          ctrl:"Appendix"},
+  {n:"44",  ab:"CD99",                         ctrl:"Ewing, +ve case"},
+  {n:"45",  ab:"CDK4",                         ctrl:"Skin, Liposarcoma"},
+  {n:"273", ab:"CDK6",                         ctrl:"Thymus"},
+  {n:"46",  ab:"CDX-2",                        ctrl:"Appendix"},
+  {n:"48",  ab:"CEA",                          ctrl:"Colon Cancer, +ve case"},
+  {n:"47",  ab:"CEA (CEA3)",                   ctrl:"Colon Cancer, +ve case"},
+  {n:"246", ab:"c-Fos",                        ctrl:"Positive Case"},
+  {n:"49",  ab:"Chromogranin A",               ctrl:"Appendix"},
+  {n:"50",  ab:"CK 20",                        ctrl:"Appendix"},
+  {n:"52",  ab:"CK 8-18",                      ctrl:"Appendix"},
+  {n:"204", ab:"CK CAM 5.2",                  ctrl:"Appendix"},
+  {n:"53",  ab:"CK HMW (34βE12)",            ctrl:"Normal prostate"},
+  {n:"54",  ab:"CK MNF16",                     ctrl:"Appendix"},
+  {n:"55",  ab:"CK19",                         ctrl:"Skin"},
+  {n:"56",  ab:"CK5/6",                        ctrl:"Skin"},
+  {n:"57",  ab:"CK7",                          ctrl:"FA"},
+  {n:"21",  ab:"c-KIT / CD117",               ctrl:"Positive case, DOG1"},
+  {n:"58",  ab:"CK-pan",                       ctrl:"Appendix"},
+  {n:"280", ab:"CLDN18",                       ctrl:"Stomach"},
+  {n:"231", ab:"c-MET",                        ctrl:"Kidney"},
+  {n:"59",  ab:"CMV Blood",                    ctrl:"Positive Case"},
+  {n:"241", ab:"c-Myb",                        ctrl:"Salivary gland, RCC"},
+  {n:"272", ab:"c-MYC",                        ctrl:"Skin"},
+  // PAGE 4
+  {n:"60",  ab:"Collagen Type IV",             ctrl:"Muscle"},
+  {n:"247", ab:"CXCL12 / SDF-1",             ctrl:"Tonsil"},
+  {n:"270", ab:"Cyclin B1",                    ctrl:"Cervix"},
+  {n:"51",  ab:"Cyclin B3 / CCNB3",          ctrl:"Testis"},
+  {n:"61",  ab:"Cyclin D1",                   ctrl:"Tonsil"},
+  {n:"272", ab:"Cyclin D3",                   ctrl:"Adrenal gland, Testis"},
+  {n:"271", ab:"Cyclin E1",                   ctrl:"Appendix"},
+  {n:"62",  ab:"D2-40 / Podoplanin",          ctrl:"Appendix"},
+  {n:"248", ab:"DDIT3",                        ctrl:"Positive Case"},
+  {n:"63",  ab:"Desmin",                       ctrl:"Appendix"},
+  {n:"142", ab:"DOG1",                         ctrl:"Positive case, c-KIT"},
+  {n:"232", ab:"EBER Probe by ISH",            ctrl:"Positive Case"},
+  {n:"64",  ab:"EBV",                          ctrl:"Positive Case"},
+  {n:"65",  ab:"E-cadherin",                   ctrl:"Skin"},
+  {n:"67",  ab:"EMA",                          ctrl:"Appendix"},
+  {n:"68",  ab:"ER",                           ctrl:"FA"},
+  {n:"263", ab:"ERCC1",                        ctrl:"Tonsil"},
+  {n:"281", ab:"EREG",                         ctrl:"Colon CA"},
+  {n:"180", ab:"ERG",                          ctrl:"Appendix"},
+  {n:"195", ab:"ETV4 / Pea3",                ctrl:"Appendix"},
+  {n:"229", ab:"EWSR1",                        ctrl:"Testis, Positive Case"},
+  {n:"229", ab:"EZH2",                         ctrl:"Appendix"},
+  {n:"69",  ab:"Factor VIII-R Ag",             ctrl:"Appendix"},
+  {n:"70",  ab:"FASCIN",                       ctrl:"H.D"},
+  {n:"282", ab:"FGFR2b (FPR2-D)",            ctrl:"Stomach"},
+  {n:"186", ab:"Filamin A",                    ctrl:"Uterus, Appendix"},
+  {n:"71",  ab:"FLI-1",                        ctrl:"Appendix"},
+  {n:"278", ab:"FOLR1 (FOLR1-2.1)",          ctrl:"Kidney"},
+  {n:"260", ab:"FosB",                         ctrl:"Spleen"},
+  {n:"230", ab:"FOXL2",                        ctrl:"Fallopian Tube"},
+  // PAGE 5
+  {n:"231", ab:"FOXP1",                        ctrl:"Tonsil"},
+  {n:"232", ab:"FOXP3",                        ctrl:"Tonsil"},
+  {n:"233", ab:"Fumarate Hydratase (FH)",      ctrl:"Kidney"},
+  {n:"169", ab:"GAB1",                         ctrl:"Testis, Tonsil"},
+  {n:"72",  ab:"GASTRIN",                      ctrl:"Gastric"},
+  {n:"275", ab:"GATA-1",                       ctrl:"BM"},
+  {n:"276", ab:"GATA-2",                       ctrl:"Appendix"},
+  {n:"159", ab:"GATA-3",                       ctrl:"FA"},
+  {n:"235", ab:"GATA-6",                       ctrl:"Appendix, Stomach"},
+  {n:"73",  ab:"GCDFP-15",                     ctrl:"FA"},
+  {n:"74",  ab:"GFAP",                         ctrl:"Brain, +ve case"},
+  {n:"75",  ab:"GH",                           ctrl:"Positive Case"},
+  {n:"261", ab:"GLIM",                         ctrl:"Testis"},
+  {n:"219", ab:"GLUT1",                        ctrl:"Appendix"},
+  {n:"234", ab:"Glutamine Synthetase",         ctrl:"Liver, Tonsil"},
+  {n:"76",  ab:"Glycophorin A (GA-R2)",       ctrl:"Normal BM"},
+  {n:"141", ab:"Glypican 3",                   ctrl:"Positive Case"},
+  {n:"77",  ab:"Granzyme B",                   ctrl:"Tonsil"},
+  {n:"189", ab:"H3.3 G34V",                   ctrl:"Positive Case"},
+  {n:"201", ab:"H3.3 G34W",                   ctrl:"Positive Case"},
+  {n:"198", ab:"H3.3 H27M",                   ctrl:"Positive Case"},
+  {n:"200", ab:"H3.3 K36M",                   ctrl:"Positive Case"},
+  {n:"199", ab:"H3K27me3",                     ctrl:"Positive Case"},
+  {n:"78",  ab:"Hairy cell leuk (DBA.44)",    ctrl:"Positive Case"},
+  {n:"79",  ab:"Hb, Hemoglobin A",            ctrl:"Normal BM"},
+  {n:"80",  ab:"HBME-1",                      ctrl:"Appendix"},
+  {n:"18",  ab:"h-Caldesmon (h-CD)",          ctrl:"Appendix"},
+  {n:"13",  ab:"hCG",                          ctrl:"Placenta"},
+  // PAGE 6
+  {n:"82",  ab:"Hep Par-1 / Hepatocyte",      ctrl:"Liver"},
+  {n:"81",  ab:"Hepatitis B",                  ctrl:"Positive Case"},
+  {n:"83",  ab:"HER-2/neu (4B5)",             ctrl:"Positive Case"},
+  {n:"87",  ab:"HHV-8",                        ctrl:"Positive Case"},
+  {n:"10",  ab:"Histone H3 Phospho",          ctrl:"Tonsil"},
+  {n:"85",  ab:"HMB45",                        ctrl:"Melanoma"},
+  {n:"149", ab:"HNF1 alpha",                   ctrl:"Appendix, Liver"},
+  {n:"86",  ab:"HPL",                          ctrl:"Placenta"},
+  {n:"144", ab:"HPV",                          ctrl:"Positive Case"},
+  {n:"84",  ab:"HSV",                          ctrl:"Positive Case"},
+  {n:"138", ab:"IDH1 R132H",                  ctrl:"Positive Case"},
+  {n:"235", ab:"IDH2",                         ctrl:"Positive Case"},
+  {n:"88",  ab:"IgA",                          ctrl:"Tonsil"},
+  {n:"89",  ab:"IgD",                          ctrl:"Tonsil"},
+  {n:"90",  ab:"IgG",                          ctrl:"Tonsil"},
+  {n:"216", ab:"IgG4",                         ctrl:"Tonsil"},
+  {n:"91",  ab:"IgM",                          ctrl:"Tonsil"},
+  {n:"190", ab:"IMIG",                         ctrl:"Tonsil, H.D"},
+  {n:"5",   ab:"Inhibin alpha",                ctrl:"Testis"},
+  {n:"—",   ab:"INI-1 / BAF47",              ctrl:"Appendix"},
+  {n:"217", ab:"INSM1",                        ctrl:"Appendix, Pancreas"},
+  {n:"136", ab:"IRTA1 / FCRL4",              ctrl:"Tonsil"},
+  {n:"218", ab:"Islet-1",                      ctrl:"Pancreas"},
+  {n:"92",  ab:"Kappa",                        ctrl:"Tonsil"},
+  {n:"233", ab:"Kappa Probe by ISH",           ctrl:"Tonsil"},
+  {n:"93",  ab:"Ki-67",                        ctrl:"Appendix"},
+  {n:"187", ab:"L1CAM (CD171)",               ctrl:"Kidney, Thyroid"},
+  {n:"277", ab:"LAG-3 / CD223",              ctrl:"Tonsil, Testis"},
+  {n:"94",  ab:"Lambda",                       ctrl:"Tonsil"},
+  {n:"—",   ab:"Lambda Probe by ISH",          ctrl:"Tonsil"},
+  // PAGE 7
+  {n:"219", ab:"Langerin / CD207",            ctrl:"Liver, Skin"},
+  {n:"236", ab:"LEF1",                         ctrl:"Appendix, Tonsil"},
+  {n:"95",  ab:"LH",                           ctrl:"Positive Case"},
+  {n:"168", ab:"LIN28",                        ctrl:"Testis"},
+  {n:"238", ab:"LMO2",                         ctrl:"Tonsil"},
+  {n:"96",  ab:"Lysozyme",                     ctrl:"Tonsil"},
+  {n:"249", ab:"MAGEC2",                       ctrl:"Testis"},
+  {n:"98",  ab:"MART-1 / Melan A",           ctrl:"Melanoma, Testis"},
+  {n:"239", ab:"Maspin",                       ctrl:"Tonsil"},
+  {n:"97",  ab:"MDM2",                         ctrl:"Positive Case"},
+  {n:"240", ab:"Melanoma Triple Cocktail",     ctrl:"Melanoma, Skin"},
+  {n:"99",  ab:"Mesothelin",                   ctrl:"Appendix"},
+  {n:"165", ab:"MGMT",                         ctrl:"Tonsil"},
+  {n:"220", ab:"MITF",                         ctrl:"Melanoma, Skin"},
+  {n:"100", ab:"MLH1",                         ctrl:"Appendix"},
+  {n:"287", ab:"MNDA",                         ctrl:"Tonsil"},
+  {n:"101", ab:"MPC",                          ctrl:"Normal BM"},
+  {n:"102", ab:"MSH2",                         ctrl:"Appendix"},
+  {n:"140", ab:"MSH6",                         ctrl:"Appendix"},
+  {n:"103", ab:"MIST1",                        ctrl:"Lung"},
+  {n:"104", ab:"MUC2",                         ctrl:"Appendix, Normal colon"},
+  {n:"178", ab:"MUC4",                         ctrl:"Positive Case"},
+  {n:"105", ab:"MUC5AC",                       ctrl:"Stomach"},
+  {n:"208", ab:"MUC6",                         ctrl:"Stomach"},
+  {n:"146", ab:"MUM1",                         ctrl:"Tonsil"},
+  {n:"152", ab:"MyD88",                        ctrl:"Kidney"},
+  {n:"207", ab:"MyoD1",                        ctrl:"Positive Case"},
+  {n:"107", ab:"Myogenin",                     ctrl:"Positive Case"},
+  {n:"250", ab:"Nanog",                        ctrl:"Testis"},
+  {n:"175", ab:"Napsin A",                     ctrl:"Positive Case"},
+  {n:"156", ab:"Nestin",                       ctrl:"Appendix"},
+  // PAGE 8
+  {n:"151", ab:"NeuN / Fox-3",               ctrl:"Appendix"},
+  {n:"108", ab:"NF (Neurofilament)",           ctrl:"Appendix"},
+  {n:"183", ab:"NFkB p65",                     ctrl:"Appendix"},
+  {n:"193", ab:"NKX2.2",                       ctrl:"CD99 control"},
+  {n:"221", ab:"NKX3.1",                       ctrl:"Prostate, AMCAR"},
+  {n:"251", ab:"NPM1/B23",                     ctrl:"Testis, Pancreas, RCC"},
+  {n:"109", ab:"NSE",                          ctrl:"Appendix"},
+  {n:"188", ab:"NTRK / pan-TRK",             ctrl:"Appendix"},
+  {n:"158", ab:"NUT / NUTM1",                ctrl:"Testis"},
+  {n:"252", ab:"Oct-2",                        ctrl:"Tonsil"},
+  {n:"110", ab:"Oct-4",                        ctrl:"Testis"},
+  {n:"192", ab:"Olig2",                        ctrl:"Positive Case"},
+  {n:"150", ab:"Osteocalcin",                  ctrl:"Liver carcinoma"},
+  {n:"241", ab:"OX-40 / CD134",              ctrl:"Tonsil"},
+  {n:"242", ab:"p14 ARF / CDKN2A",          ctrl:"Cervical, Anal, Ovarian"},
+  {n:"111", ab:"p16 CINtec",                 ctrl:"Tonsil"},
+  {n:"174", ab:"p40",                          ctrl:"Skin"},
+  {n:"112", ab:"P53",                          ctrl:"Tonsil"},
+  {n:"113", ab:"P63",                          ctrl:"FA"},
+  {n:"114", ab:"PAX2",                         ctrl:"Kidney"},
+  {n:"243", ab:"PAX3",                         ctrl:"Skin"},
+  {n:"115", ab:"PAX5",                         ctrl:"Tonsil"},
+  {n:"253", ab:"PAX-6",                        ctrl:"Pancreas"},
+  {n:"222", ab:"PAX-7",                        ctrl:"Positive Case"},
+  {n:"155", ab:"PAX-8",                        ctrl:"Kidney"},
+  {n:"177", ab:"PD-L1 (SP142)",              ctrl:"Tonsil, Placenta"},
+  {n:"223", ab:"PD-L1 (SP263)",              ctrl:"Tonsil, Placenta"},
+  {n:"228", ab:"PD-L1 (22C3)",              ctrl:"Tonsil, Placenta"},
+  {n:"244", ab:"PELP1",                        ctrl:"Appendix"},
+  {n:"237", ab:"Peripherin",                   ctrl:"Appendix"},
+  {n:"117", ab:"PGP 9.5",                     ctrl:"Appendix"},
+  // PAGE 9
+  {n:"254", ab:"PHOX2B",                       ctrl:"Adrenal, Neuroblastoma"},
+  {n:"224", ab:"Pit1",                         ctrl:"Positive Case"},
+  {n:"119", ab:"PLAP",                         ctrl:"Placenta, +ve case"},
+  {n:"139", ab:"PMS2",                         ctrl:"Appendix"},
+  {n:"118", ab:"PR",                           ctrl:"FA"},
+  {n:"238", ab:"PRAME",                        ctrl:"Melanoma, Skin"},
+  {n:"132", ab:"Prealbumin / Transthyretin",  ctrl:"Liver"},
+  {n:"120", ab:"Prolactin",                    ctrl:"FA"},
+  {n:"121", ab:"PSA",                          ctrl:"Prostate Carcinoma"},
+  {n:"—",   ab:"PTF1",                         ctrl:"Pancreas"},
+  {n:"122", ab:"RCC",                          ctrl:"Kidney"},
+  {n:"—",   ab:"Retinoblastoma (RT)",          ctrl:"Appendix"},
+  {n:"182", ab:"ROS1",                         ctrl:"Positive Case"},
+  {n:"123", ab:"S100",                         ctrl:"Appendix"},
+  {n:"—",   ab:"S100A1",                       ctrl:"Kidney"},
+  {n:"143", ab:"SALL4",                        ctrl:"Testis"},
+  {n:"124", ab:"Actin, Sarcomeric",           ctrl:"Muscle"},
+  {n:"147", ab:"SATB2",                        ctrl:"Appendix, Colon"},
+  {n:"184", ab:"SDHB",                         ctrl:"Kidney"},
+  {n:"153", ab:"SF-1",                         ctrl:"Testis"},
+  {n:"176", ab:"SMAD4 / DPC4",              ctrl:"Pancreas"},
+  {n:"265", ab:"Smoothelin",                   ctrl:"Bladder, Appendix"},
+  {n:"239", ab:"Somatostatin (SSTR2A)",       ctrl:"Appendix, Pancreas"},
+  {n:"189", ab:"SOX-10",                       ctrl:"Appendix"},
+  {n:"179", ab:"SOX-11",                       ctrl:"Positive Case"},
+  {n:"211", ab:"SOX-2",                        ctrl:"Testes"},
+  {n:"225", ab:"SS18-SSX",                     ctrl:"Positive Case"},
+  {n:"258", ab:"STAT3",                        ctrl:"Pancreas"},
+  {n:"197", ab:"STAT6",                        ctrl:"Positive Case"},
+  {n:"126", ab:"Surfactant SP-A",             ctrl:"Lung"},
+  {n:"127", ab:"Synaptophysin",               ctrl:"Appendix"},
+  {n:"266", ab:"T-Bet / TBX-2",             ctrl:"Tonsil"},
+  // PAGE 10
+  {n:"246", ab:"TCL1",                         ctrl:"Tonsil"},
+  {n:"269", ab:"TCR Alpha",                    ctrl:"Tonsil"},
+  {n:"264", ab:"TCR Beta F1",                  ctrl:"Tonsil"},
+  {n:"268", ab:"TCR Delta",                    ctrl:"Tonsil"},
+  {n:"262", ab:"TDP-43 / TARDBP",            ctrl:"Testes, Skin"},
+  {n:"128", ab:"Tdt",                          ctrl:"Thymus"},
+  {n:"129", ab:"TFE3",                         ctrl:"Positive Case"},
+  {n:"245", ab:"TFEB",                         ctrl:"Kidney"},
+  {n:"279", ab:"TFF3",                         ctrl:"Small Intestine"},
+  {n:"131", ab:"Thrombomodulin",              ctrl:"Thyroid"},
+  {n:"130", ab:"Thyroglobulin (Tg)",          ctrl:"Thyroid"},
+  {n:"226", ab:"Thyroid Peroxidase (TPO)",   ctrl:"Thyroid"},
+  {n:"261", ab:"TIA-1",                        ctrl:"Tonsil"},
+  {n:"263", ab:"TIM-3 / HAVCR2 / CD366",   ctrl:"Appendix"},
+  {n:"154", ab:"TLE1",                         ctrl:"Positive Case"},
+  {n:"255", ab:"TNFRSF17 / BCMA",           ctrl:"Appendix"},
+  {n:"220", ab:"Topoisomerase IIa",           ctrl:"Tonsil"},
+  {n:"227", ab:"Tpit",                         ctrl:"Positive Case"},
+  {n:"267", ab:"TRDC / TCRd",               ctrl:"Tonsil"},
+  {n:"264", ab:"TROP2 / EGP-1",             ctrl:"Prostate, Skin"},
+  {n:"256", ab:"TRPS1",                        ctrl:"FA"},
+  {n:"210", ab:"Tryptase",                     ctrl:"Appendix, Uterus"},
+  {n:"138", ab:"TSH",                          ctrl:"Thyroid"},
+  {n:"134", ab:"TTF1",                         ctrl:"Thyroid"},
+  {n:"211", ab:"Tyrosinase",                  ctrl:"Skin, Melanoma"},
+  {n:"240", ab:"Tyrosine Hydroxylase",        ctrl:"Neuroblastoma"},
+  {n:"148", ab:"Uroplakin III",               ctrl:"Bladder CA, +ve case"},
+  {n:"135", ab:"Villin",                       ctrl:"Colon Cancer"},
+  {n:"136", ab:"Vimentin",                     ctrl:"Appendix"},
+  {n:"137", ab:"WT1",                          ctrl:"Kidney"},
+  {n:"170", ab:"YAP1",                         ctrl:"Appendix, Testis"},
+  {n:"257", ab:"ZFAND3",                       ctrl:"Testis"},
+];
+
+const FILTERS = ["All","Tonsil","Appendix","Positive Case","Kidney","Liver","Skin","Testis","Thyroid","Placenta","FA"];
+
+function getTagStyle(part) {
+  const p = part.toLowerCase();
+  if (p.includes("tonsil"))   return {bg:"#0e2a35",color:"#38bdf8",border:"#1e4a5f"};
+  if (p.includes("appendix")) return {bg:"#0a2e1a",color:"#4ade80",border:"#16522f"};
+  if (p.includes("positive")) return {bg:"#2e1515",color:"#f87171",border:"#5a2222"};
+  if (p.includes("kidney"))   return {bg:"#1e1535",color:"#c084fc",border:"#3b256a"};
+  if (p.includes("liver"))    return {bg:"#2a2000",color:"#fbbf24",border:"#4a3800"};
+  if (p.includes("skin"))     return {bg:"#2a1500",color:"#fb923c",border:"#4a2800"};
+  if (p.includes("testis") || p.includes("testes")) return {bg:"#2a0d20",color:"#f472b6",border:"#5a1a3f"};
+  if (p.includes("thyroid") || p.includes("thymus")) return {bg:"#002a2a",color:"#2dd4bf",border:"#005252"};
+  if (p.includes("placenta")) return {bg:"#1a2a00",color:"#a3e635",border:"#304d00"};
+  if (p.includes("fa"))       return {bg:"#1a1a2a",color:"#818cf8",border:"#303060"};
+  if (p.includes("melanoma")) return {bg:"#2a1a00",color:"#f59e0b",border:"#4a3000"};
+  if (p.includes("lung"))     return {bg:"#002020",color:"#5eead4",border:"#004040"};
+  if (p.includes("pancreas")) return {bg:"#1a0020",color:"#d946ef",border:"#380040"};
+  if (p.includes("stomach"))  return {bg:"#200a00",color:"#ef4444",border:"#400f00"};
+  if (p.includes("muscle") || p.includes("bm")) return {bg:"#151515",color:"#94a3b8",border:"#303030"};
+  return {bg:"#1a1a1a",color:"#94a3b8",border:"#2e2e2e"};
+}
+
+function ControlTags({ ctrl }) {
+  const parts = ctrl.split(/,\s*/).map(s=>s.trim()).filter(Boolean);
+  return (
+    <span style={{display:"flex",flexWrap:"wrap",gap:4}}>
+      {parts.map((p,i)=>{
+        const s = getTagStyle(p);
+        return (
+          <span key={i} style={{
+            background:s.bg, color:s.color,
+            border:`1px solid ${s.border}`,
+            borderRadius:4, padding:"2px 9px",
+            fontSize:11, fontFamily:"'DM Mono',monospace",
+            fontWeight:500, whiteSpace:"nowrap"
+          }}>{p}</span>
+        );
+      })}
+    </span>
+  );
+}
+
+function highlight(text, q) {
+  if (!q) return text;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark style={{background:"rgba(251,191,36,0.35)",color:"#fbbf24",borderRadius:2,padding:"0 2px"}}>
+        {text.slice(idx, idx + q.length)}
+      </mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
+}
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [toast, setToast] = useState("");
+  const [toastVisible, setToastVisible] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return DATA.filter(row => {
+      const matchQ = !q || row.ab.toLowerCase().includes(q) || row.ctrl.toLowerCase().includes(q);
+      const matchF = filter === "All" || row.ctrl.toLowerCase().includes(filter.toLowerCase());
+      return matchQ && matchF;
+    });
+  }, [query, filter]);
+
+  function copyRow(ab, ctrl) {
+    navigator.clipboard.writeText(`${ab} → Control: ${ctrl}`).catch(()=>{});
+    setToast(`Copied: ${ab}`);
+    setToastVisible(true);
+    setTimeout(()=>setToastVisible(false), 2000);
+  }
+
+  return (
+    <div style={{
+      fontFamily:"'Sora',sans-serif", background:"#080c18",
+      minHeight:"100vh", color:"#e2e8f0", position:"relative",
+      backgroundImage:"linear-gradient(rgba(0,210,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,210,255,0.025) 1px,transparent 1px)",
+      backgroundSize:"38px 38px"
+    }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap');
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-track{background:#080c18} ::-webkit-scrollbar-thumb{background:#1e2d45;border-radius:3px}
+        .row-hover:hover { background: rgba(0,210,255,0.04) !important; }
+        .filter-btn { transition: all 0.15s; }
+        .filter-btn:hover { border-color: #38bdf8 !important; color: #38bdf8 !important; }
+        .search-box:focus { border-color: #38bdf8 !important; box-shadow: 0 0 0 3px rgba(56,189,248,0.12) !important; outline: none; }
+      `}</style>
+
+      <div style={{maxWidth:1050,margin:"0 auto",padding:"0 18px"}}>
+
+        {/* HEADER */}
+        <div style={{textAlign:"center",padding:"38px 0 28px",borderBottom:"1px solid #1a2740",marginBottom:28}}>
+          <div style={{
+            display:"inline-block",fontFamily:"'DM Mono',monospace",fontSize:10,
+            letterSpacing:"3px",textTransform:"uppercase",color:"#38bdf8",
+            border:"1px solid #38bdf8",padding:"3px 14px",borderRadius:2,marginBottom:14,
+            boxShadow:"0 0 14px rgba(56,189,248,0.18)"
+          }}>Pathology Lab · IHC Reference</div>
+
+          <div style={{fontSize:"clamp(24px,5vw,40px)",fontWeight:700,letterSpacing:"-1px",lineHeight:1.1}}>
+            Immunostain <span style={{color:"#38bdf8"}}>Control</span> Lookup
+          </div>
+          <div style={{marginTop:8,color:"#4a6080",fontSize:13,fontWeight:300}}>
+            Type an antibody name or control tissue · Click any row to copy
+          </div>
+
+          {/* Stats */}
+          <div style={{display:"flex",justifyContent:"center",gap:36,marginTop:20,flexWrap:"wrap"}}>
+            {[
+              {val:DATA.length, label:"Antibodies"},
+              {val:10, label:"Pages"},
+              {val:filtered.length, label:"Showing"},
+            ].map(s=>(
+              <div key={s.label} style={{textAlign:"center"}}>
+                <div style={{fontFamily:"'DM Mono',monospace",fontSize:22,color:"#fbbf24",fontWeight:500}}>{s.val}</div>
+                <div style={{fontSize:10,letterSpacing:"2px",textTransform:"uppercase",color:"#3a5070"}}>{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* SEARCH */}
+        <div style={{position:"relative",marginBottom:16}}>
+          <span style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",color:"#38bdf8",fontSize:18,pointerEvents:"none"}}>⌕</span>
+          <input
+            className="search-box"
+            value={query}
+            onChange={e=>setQuery(e.target.value)}
+            placeholder="Search antibody or control tissue…"
+            spellCheck={false}
+            style={{
+              width:"100%",padding:"15px 16px 15px 48px",
+              background:"#0f1828",border:"1px solid #1a2e48",
+              borderRadius:8,color:"#e2e8f0",
+              fontFamily:"'Sora',sans-serif",fontSize:15,
+              transition:"border-color 0.2s, box-shadow 0.2s"
+            }}
+          />
+        </div>
+
+        {/* FILTERS */}
+        <div style={{display:"flex",gap:8,marginBottom:22,flexWrap:"wrap",alignItems:"center"}}>
+          <span style={{fontSize:10,letterSpacing:"2px",textTransform:"uppercase",color:"#3a5070",marginRight:4}}>Filter:</span>
+          {FILTERS.map(f=>(
+            <button key={f} className="filter-btn"
+              onClick={()=>setFilter(f)}
+              style={{
+                padding:"6px 14px",borderRadius:6,border:`1px solid ${filter===f?"#38bdf8":"#1a2e48"}`,
+                background: filter===f?"#38bdf8":"#0f1828",
+                color: filter===f?"#000":"#4a6080",
+                fontFamily:"'Sora',sans-serif",fontSize:12,cursor:"pointer",
+                fontWeight: filter===f?600:400,
+              }}>{f}</button>
+          ))}
+          <span style={{marginLeft:"auto",fontFamily:"'DM Mono',monospace",fontSize:12,color:"#3a5070"}}>
+            <span style={{color:"#fbbf24",fontWeight:500}}>{filtered.length}</span> results
+          </span>
+        </div>
+
+        {/* TABLE */}
+        <div style={{background:"#0c1422",border:"1px solid #1a2740",borderRadius:12,overflow:"hidden",marginBottom:40}}>
+          <table style={{width:"100%",borderCollapse:"collapse"}}>
+            <thead>
+              <tr style={{background:"linear-gradient(135deg,#0a1628,#0f1e38)",borderBottom:"2px solid #38bdf8"}}>
+                <th style={{padding:"13px 18px",textAlign:"left",fontFamily:"'DM Mono',monospace",fontSize:10,letterSpacing:"2.5px",textTransform:"uppercase",color:"#38bdf8",width:60}}>
+                  #
+                </th>
+                <th style={{padding:"13px 18px",textAlign:"left",fontFamily:"'DM Mono',monospace",fontSize:10,letterSpacing:"2.5px",textTransform:"uppercase",color:"#38bdf8",width:"45%"}}>
+                  Antibody
+                </th>
+                <th style={{padding:"13px 18px",textAlign:"left",fontFamily:"'DM Mono',monospace",fontSize:10,letterSpacing:"2.5px",textTransform:"uppercase",color:"#38bdf8"}}>
+                  Control Tissue
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr>
+                  <td colSpan={3} style={{textAlign:"center",padding:"60px 20px",color:"#3a5070"}}>
+                    <div style={{fontSize:36,marginBottom:10}}>🔬</div>
+                    <div style={{fontSize:14}}>No antibodies found for <strong style={{color:"#38bdf8"}}>"{query}"</strong></div>
+                  </td>
+                </tr>
+              ) : filtered.map((row,i)=>(
+                <tr key={i} className="row-hover"
+                  style={{borderBottom:"1px solid #111d30",cursor:"pointer",transition:"background 0.12s"}}
+                  onClick={()=>copyRow(row.ab, row.ctrl)}
+                >
+                  <td style={{padding:"11px 18px",fontFamily:"'DM Mono',monospace",fontSize:11,color:"#2a4060"}}>
+                    {row.n}
+                  </td>
+                  <td style={{padding:"11px 18px",fontWeight:600,fontSize:13.5,color:"#c8d8e8",letterSpacing:"-0.2px"}}>
+                    {highlight(row.ab, query)}
+                  </td>
+                  <td style={{padding:"10px 18px"}}>
+                    <ControlTags ctrl={row.ctrl} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* TOAST */}
+      <div style={{
+        position:"fixed",bottom:24,right:24,
+        background:"#38bdf8",color:"#000",
+        fontFamily:"'DM Mono',monospace",fontSize:12,fontWeight:600,
+        padding:"10px 20px",borderRadius:6,
+        opacity: toastVisible ? 1 : 0,
+        transform: toastVisible ? "translateY(0)" : "translateY(10px)",
+        transition:"all 0.2s",pointerEvents:"none",zIndex:999,
+        whiteSpace:"nowrap"
+      }}>{toast}</div>
+    </div>
+  );
+}
